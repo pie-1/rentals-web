@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+@theme {
+  --color-brand-50:  #eef6ff;
+  --color-brand-100: #d9eaff;
+  --color-brand-200: #bcd8ff;
+  --color-brand-300: #8ebfff;
+  --color-brand-400: #599bff;
+  --color-brand-500: #3378f6;
+  --color-brand-600: #1e5be4;
+  --color-brand-700: #1948c4;
+  --color-brand-800: #1a3e9f;
+  --color-brand-900: #1b377d;
+
+  --color-accent-400: #ffb547;
+  --color-accent-500: #ff9f1c;
+  --color-accent-600: #e8850c;
+
+  --color-ink-50:  #f7f8fa;
+  --color-ink-100: #eceef2;
+  --color-ink-200: #d4d8e0;
+  --color-ink-300: #b0b7c3;
+  --color-ink-400: #8891a3;
+  --color-ink-500: #6b7488;
+  --color-ink-600: #545c6e;
+  --color-ink-700: #434958;
+  --color-ink-800: #2b303c;
+  --color-ink-900: #171a22;
+  --color-ink-950: #0c0e14;
+
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger:  #dc2626;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: '"Plus Jakarta Sans"', 'Inter', sans-serif;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-card:  0 4px 24px -8px rgba(23, 26, 34, 0.12);
+  --shadow-hover: 0 12px 40px -12px rgba(23, 26, 34, 0.22);
+
+  --animate-shimmer: shimmer 1.6s infinite;
+  --animate-float: float 4s ease-in-out infinite;
+
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .container-x {
+    margin-inline: auto;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .container-x { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .container-x { padding-inline: 2rem; } }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-xl);
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 200ms ease;
+  }
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brand-500);
+  }
+  .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+  .btn-primary { background: var(--color-brand-600); color: white; box-shadow: var(--shadow-card); }
+  .btn-primary:hover { background: var(--color-brand-700); box-shadow: var(--shadow-hover); }
+
+  .btn-accent { background: var(--color-accent-500); color: var(--color-ink-950); box-shadow: var(--shadow-card); }
+  .btn-accent:hover { background: var(--color-accent-400); }
+
+  .btn-ghost { background: transparent; color: var(--color-ink-700); }
+  .btn-ghost:hover { background: var(--color-ink-100); }
+
+  .btn-outline {
+    border: 1px solid var(--color-ink-200);
+    background: white;
+    color: var(--color-ink-800);
+  }
+  .btn-outline:hover { border-color: var(--color-ink-300); background: var(--color-ink-50); }
+
+  .card {
+    border-radius: var(--radius-2xl);
+    background: white;
+    box-shadow: var(--shadow-card);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-ink-200);
+    background: white;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-900);
+  }
+  .input::placeholder { color: var(--color-ink-400); }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgba(51, 120, 246, 0.2);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--color-ink-100);
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    animation: var(--animate-shimmer);
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
+  }
+}
