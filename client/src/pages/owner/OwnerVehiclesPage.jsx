@@ -29,7 +29,7 @@ export default function OwnerVehiclesPage() {
 
   const createMut = useMutation({
     mutationFn: (fd) => vehicleApi.createOwnerVehicle(fd),
-    onSuccess: () => { toast.success('Vehicle submitted'); close(); invalidate(); },
+    onSuccess: () => { toast.success('Vehicle listed'); close(); invalidate(); },
     onError: (e) => {
       const msg = e?.response?.data?.message || 'Create failed';
       const details = e?.response?.data?.details;
@@ -72,6 +72,7 @@ export default function OwnerVehiclesPage() {
   };
 
   const vehicles = data?.vehicles || [];
+  const rentedCount = vehicles.filter((v) => v.isCurrentlyRented).length;
   const shopPending = user?.isOwner && !user?.ownerVerified;
 
   return (
@@ -79,7 +80,9 @@ export default function OwnerVehiclesPage() {
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-extrabold">My vehicles</h2>
-          <p className="mt-1 text-sm text-ink-500">Add, edit, and manage your listings.</p>
+          <p className="mt-1 text-sm text-ink-500">
+            {vehicles.length} vehicles · {rentedCount} currently rented
+          </p>
         </div>
         <button onClick={openCreate} className="btn btn-primary" disabled={shopPending}>
           <FiPlus size={16} /> Add vehicle

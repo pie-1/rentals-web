@@ -18,9 +18,11 @@ export default function OwnerVehicleCard({ vehicle: v, onEdit, onDelete }) {
             <FiImage size={32} />
           </div>
         )}
-        <span className={`chip absolute left-3 top-3 ${statusClass(v.status)}`}>
-          {v.status}
-        </span>
+
+        <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+          <span className={`chip ${statusClass(v.status)}`}>{v.status}</span>
+        </div>
+
         <span
           className={`chip absolute right-3 top-3 ${
             v.isCurrentlyRented

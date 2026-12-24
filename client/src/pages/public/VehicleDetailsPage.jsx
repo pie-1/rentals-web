@@ -88,6 +88,15 @@ export default function VehicleDetailsPage() {
                   <FiZap size={12} /> Electric
                 </span>
               )}
+              <span
+                className={`chip absolute right-4 top-4 ${
+                  v.isCurrentlyRented
+                    ? 'bg-red-100 text-red-800'
+                    : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                {v.isCurrentlyRented ? 'Currently rented' : 'Open for rent'}
+              </span>
             </div>
 
             {images.length > 1 && (
@@ -109,7 +118,10 @@ export default function VehicleDetailsPage() {
 
           <div className="card p-6">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">
-              {v.category} · {v.fuelType}
+              {v.category} · {v.fuelType} ·{' '}
+              <span className={v.isCurrentlyRented ? 'text-red-600' : 'text-emerald-600'}>
+                {v.isCurrentlyRented ? 'Currently rented' : 'Open for rent'}
+              </span>
             </p>
             <h1 className="mt-1 text-2xl font-extrabold">{v.title}</h1>
             <p className="mt-1 text-ink-500">
@@ -283,9 +295,9 @@ export default function VehicleDetailsPage() {
               <button
                 onClick={proceed}
                 className="btn btn-primary mt-4 w-full py-2.5"
-                disabled={!startDate || !endDate || availabilityOk === false}
+                disabled={!startDate || !endDate || availabilityOk === false || v.isCurrentlyRented}
               >
-                Continue to booking
+                {v.isCurrentlyRented ? 'Currently rented' : 'Continue to booking'}
               </button>
             )}
           </div>

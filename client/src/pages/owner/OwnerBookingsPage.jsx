@@ -26,16 +26,19 @@ export default function OwnerBookingsPage() {
     queryFn: () => vehicleApi.ownerBookings({ status: status || undefined }),
   });
 
-  const act = useMutation({
-    mutationFn: ({ id, action, payload }) =>
-      vehicleApi.ownerBookingAction(id, action, payload),
-    onSuccess: (_, vars) => {
-      toast.success(`Booking ${vars.action}ed`);
-      qc.invalidateQueries({ queryKey: ['owner-bookings'] });
-      qc.invalidateQueries({ queryKey: ['owner-stats'] });
-    },
-    onError: (e) => toast.error(e?.response?.data?.message || 'Action failed'),
-  });
+const act = useMutation({
+  mutationFn: ({ id, action, payload }) =>
+    vehicleApi.ownerBookingAction(id, action, payload),
+  onSuccess: (_, vars) => {
+    toast.success(`Booking ${vars.action}ed`);
+    qc.invalidateQueries({ queryKey: ['owner-bookings'] });
+    qc.invalidateQueries({ queryKey: ['owner-stats'] });
+    qc.invalidateQueries({ queryKey: ['owner-vehicles'] });
+    qc.invalidateQueries({ queryKey: ['vehicles'] });
+    qc.invalidateQueries({ queryKey: ['vehicle'] });
+  },
+  onError: (e) => toast.error(e?.response?.data?.message || 'Action failed'),
+});
 
   const items = data?.items || [];
 

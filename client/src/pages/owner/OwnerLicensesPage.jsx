@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { FiCheck, FiX, FiClock } from 'react-icons/fi';
+import { FiCheck, FiX, FiClock, FiShield } from 'react-icons/fi';
 import api from '@/lib/api';
 
 export default function OwnerLicensesPage() {
@@ -20,6 +20,10 @@ export default function OwnerLicensesPage() {
       toast.success(vars.action === 'approve' ? 'License approved' : 'License rejected');
       qc.invalidateQueries({ queryKey: ['pending-licenses'] });
       qc.invalidateQueries({ queryKey: ['owner-bookings'] });
+      qc.invalidateQueries({ queryKey: ['owner-vehicles'] });
+      qc.invalidateQueries({ queryKey: ['owner-stats'] });
+      qc.invalidateQueries({ queryKey: ['vehicles'] });
+      qc.invalidateQueries({ queryKey: ['vehicle'] });
     },
     onError: (e) => toast.error(e?.response?.data?.message || 'Action failed'),
   });
@@ -28,17 +32,25 @@ export default function OwnerLicensesPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h2 className="text-xl font-extrabold">License verification</h2>
-        <p className="mt-1 text-sm text-ink-500">
-          Approve customers’ driving licenses so they can book motorcycles and scooters.
-        </p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-extrabold">License verification</h2>
+          <p className="mt-1 text-sm text-ink-500">
+            Approve customers’ driving licenses so they can book motorcycles and scooters.
+          </p>
+        </div>
+        {!isLoading && (
+          <span className="chip bg-amber-100 text-amber-800">
+            {items.length} pending
+          </span>
+        )}
       </div>
 
       {isLoading && <div className="skeleton h-48 w-full" />}
 
       {!isLoading && items.length === 0 && (
         <div className="card p-10 text-center text-sm text-ink-500">
+          <FiShield size={20} className="mx-auto mb-2 text-ink-300" />
           No pending license submissions.
         </div>
       )}
@@ -66,14 +78,22 @@ export default function OwnerLicensesPage() {
               </p>
               <div className="mt-3 flex gap-4 text-xs">
                 {l.front?.url && (
-                  <a href={l.front.url} target="_blank" rel="noreferrer"
-                    className="font-semibold text-brand-600 underline">
+                  <a
+                    href={l.front.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-brand-600 underline"
+                  >
                     View front
                   </a>
                 )}
                 {l.back?.url && (
-                  <a href={l.back.url} target="_blank" rel="noreferrer"
-                    className="font-semibold text-brand-600 underline">
+                  <a
+                    href={l.back.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-brand-600 underline"
+                  >
                     View back
                   </a>
                 )}

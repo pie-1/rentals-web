@@ -55,11 +55,7 @@ export default function VehiclesPage() {
           />
         </div>
 
-        <select
-          className="input"
-          value={filters.district}
-          onChange={(e) => set('district', e.target.value)}
-        >
+        <select className="input" value={filters.district} onChange={(e) => set('district', e.target.value)}>
           <option value="">All locations</option>
           <option>Kathmandu</option>
           <option>Lalitpur</option>
@@ -70,22 +66,14 @@ export default function VehiclesPage() {
           <option>Morang</option>
         </select>
 
-        <select
-          className="input"
-          value={filters.category}
-          onChange={(e) => set('category', e.target.value)}
-        >
+        <select className="input" value={filters.category} onChange={(e) => set('category', e.target.value)}>
           <option value="">All categories</option>
           <option value="motorcycle">Motorcycle</option>
           <option value="scooter">Scooter</option>
           <option value="bicycle">Bicycle</option>
         </select>
 
-        <select
-          className="input"
-          value={filters.fuelType}
-          onChange={(e) => set('fuelType', e.target.value)}
-        >
+        <select className="input" value={filters.fuelType} onChange={(e) => set('fuelType', e.target.value)}>
           <option value="">Any fuel</option>
           <option value="petrol">Petrol</option>
           <option value="electric">Electric</option>
@@ -141,9 +129,7 @@ export default function VehiclesPage() {
       {!isLoading && !isError && items.length === 0 && (
         <div className="card p-12 text-center">
           <p className="text-lg font-semibold">No vehicles found</p>
-          <p className="mt-1 text-sm text-ink-500">
-            Try adjusting your filters or pick another location.
-          </p>
+          <p className="mt-1 text-sm text-ink-500">Try adjusting your filters or pick another location.</p>
         </div>
       )}
 
@@ -172,20 +158,29 @@ export default function VehiclesPage() {
                         <Icon size={56} />
                       </div>
                     )}
+
                     {v.fuelType === 'electric' && (
                       <span className="chip absolute left-3 top-3 bg-white/95 text-emerald-700">
                         <HiOutlineBolt size={12} /> Electric
                       </span>
                     )}
+
+                    <span
+                      className={`chip absolute right-3 top-3 ${
+                        v.isCurrentlyRented
+                          ? 'bg-red-100 text-red-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {v.isCurrentlyRented ? 'Currently rented' : 'Open for rent'}
+                    </span>
                   </div>
 
                   <div className="flex flex-1 flex-col p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-400">
                       {v.category}
                     </p>
-                    <h3 className="mt-0.5 text-base font-bold text-ink-900 truncate">
-                      {v.title}
-                    </h3>
+                    <h3 className="mt-0.5 text-base font-bold text-ink-900 truncate">{v.title}</h3>
                     <p className="text-sm text-ink-500">
                       {v.brand} · {v.model}
                     </p>
@@ -196,9 +191,7 @@ export default function VehiclesPage() {
                         <span className="text-xs font-medium text-ink-400">/day</span>
                       </p>
                       {v.ratingCount > 0 && (
-                        <span className="text-xs font-semibold text-ink-500">
-                          ★ {v.ratingAvg}
-                        </span>
+                        <span className="text-xs font-semibold text-ink-500">★ {v.ratingAvg}</span>
                       )}
                     </div>
 
