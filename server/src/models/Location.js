@@ -1,27 +1,21 @@
 import mongoose from 'mongoose';
 
-const licenseSchema = new mongoose.Schema(
+const locationSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
-
-    licenseNumber: { type: String, required: true, trim: true },
-    category: { type: String, required: true, trim: true },
-    expiryDate: { type: Date, required: true },
-
-    front: { url: String, publicId: String },
-    back: { url: String, publicId: String },
-
-    status: {
-      type: String,
-      enum: ['pending', 'approved', 'rejected'],
-      default: 'pending',
-      index: true,
+    name: { type: String, required: true },
+    district: { type: String, required: true },
+    province: { type: String, required: true },
+    municipality: { type: String },
+    coordinates: {
+      lat: { type: Number, required: true },
+      lng: { type: Number, required: true },
     },
-    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    reviewedAt: Date,
-    rejectionReason: String,
+    isActive: { type: Boolean, default: true },
+    displayOrder: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
 
-export default mongoose.model('LicenseVerification', licenseSchema);
+locationSchema.index({ district: 1, name: 1 }, { unique: true });
+
+export default mongoose.model('Location', locationSchema);

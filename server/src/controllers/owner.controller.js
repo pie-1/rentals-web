@@ -1,10 +1,16 @@
 import Vehicle from '../models/Vehicle.js';
+import Shop from '../models/Shop.js';
+import Booking from '../models/Booking.js';
+import { getRentedVehicleSet } from '../utils/availability.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import { uploadVehicleImages, destroyAsset } from '../services/cloudinary.service.js';
 
 export const createVehicle = asyncHandler(async (req, res) => {
+  const shop = await Shop.findOne({ owner: req.user._id, verificationStatus: 'approved' });
+  if (!shop) throw new ApiError(403, 'You need an approved shop before listing vehicles');
+
   let images = [];
   if (req.files?.length) {
     images = await uploadVehicleImages(req.files, req.user._id);
@@ -13,15 +19,22 @@ export const createVehicle = asyncHandler(async (req, res) => {
   const vehicle = await Vehicle.create({
     ...req.body,
     owner: req.user._id,
+    shop: shop._id,
     images,
-    status: 'pending',
+    status: 'approved', 
   });
-  res.status(201).json(new ApiResponse(201, { vehicle }, 'Vehicle submitted for approval'));
+
+  res.status(201).json(new ApiResponse(201, { vehicle }, 'Vehicle listed'));
 });
 
 export const listMyVehicles = asyncHandler(async (req, res) => {
   const vehicles = await Vehicle.find({ owner: req.user._id }).sort({ createdAt: -1 });
-  res.json(new ApiResponse(200, { vehicles }));
+  const rentedSet = await getRentedVehicleSet(vehicles.map((v) => v._id));
+  const items = vehicles.map((v) => ({
+    ...v.toObject(),
+    isCurrentlyRented: rentedSet.has(v._id.toString()),
+  }));
+  res.json(new ApiResponse(200, { vehicles: items }));
 });
 
 export const updateMyVehicle = asyncHandler(async (req, res) => {
@@ -44,7 +57,6 @@ export const updateMyVehicle = asyncHandler(async (req, res) => {
 export const deleteMyVehicle = asyncHandler(async (req, res) => {
   const vehicle = await Vehicle.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
   if (!vehicle) throw new ApiError(404, 'Vehicle not found');
-  // cleanup Cloudinary
   await Promise.all((vehicle.images || []).map((i) => destroyAsset(i.publicId)));
   res.json(new ApiResponse(200, null, 'Vehicle deleted'));
 });

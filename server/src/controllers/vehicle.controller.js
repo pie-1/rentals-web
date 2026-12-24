@@ -1,8 +1,22 @@
 import Vehicle from '../models/Vehicle.js';
 import Booking from '../models/Booking.js';
+import { getRentedVehicleSet, isVehicleCurrentlyRented } from '../utils/availability.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
+
+const RENTED_STATUSES = ['confirmed', 'active'];
+
+async function rentedVehicleIds(vehicleIds) {
+  const now = new Date();
+  const bookings = await Booking.find({
+    vehicle: { $in: vehicleIds },
+    status: { $in: RENTED_STATUSES },
+    startDate: { $lte: now },
+    endDate: { $gte: now },
+  }).select('vehicle');
+  return new Set(bookings.map((b) => b.vehicle.toString()));
+}
 
 export const listVehicles = asyncHandler(async (req, res) => {
   const {
@@ -30,7 +44,7 @@ export const listVehicles = asyncHandler(async (req, res) => {
   };
 
   const skip = (Number(page) - 1) * Number(limit);
-  const [items, total] = await Promise.all([
+  const [vehicles, total] = await Promise.all([
     Vehicle.find(filter)
       .sort(sorts[sort] || sorts.newest)
       .skip(skip)
@@ -38,6 +52,12 @@ export const listVehicles = asyncHandler(async (req, res) => {
       .populate('owner', 'name ownerVerified avatar'),
     Vehicle.countDocuments(filter),
   ]);
+
+  const rentedSet = await getRentedVehicleSet(vehicles.map((v) => v._id));
+  const items = vehicles.map((v) => ({
+    ...v.toObject(),
+    isCurrentlyRented: rentedSet.has(v._id.toString()),
+  }));
 
   res.json(new ApiResponse(200, {
     items,
@@ -52,9 +72,15 @@ export const listVehicles = asyncHandler(async (req, res) => {
 
 export const getVehicle = asyncHandler(async (req, res) => {
   const vehicle = await Vehicle.findOne({ _id: req.params.id, status: 'approved' })
-    .populate('owner', 'name ownerVerified avatar phone');
+    .populate('owner', 'name ownerVerified avatar phone')
+    .populate('shop', 'name address coordinates phone openingHours images mapsLink');
   if (!vehicle) throw new ApiError(404, 'Vehicle not found');
-  res.json(new ApiResponse(200, { vehicle }));
+
+  const isCurrentlyRented = await isVehicleCurrentlyRented(vehicle._id);
+
+  res.json(new ApiResponse(200, {
+    vehicle: { ...vehicle.toObject(), isCurrentlyRented },
+  }));
 });
 
 export const getVehicleAvailability = asyncHandler(async (req, res) => {

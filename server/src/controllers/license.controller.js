@@ -8,7 +8,9 @@ import { createNotification } from '../services/notification.service.js';
 
 export const submitLicense = asyncHandler(async (req, res) => {
   const { licenseNumber, category, expiryDate } = req.body;
-  if (!req.files?.front?.[0]) throw new ApiError(422, 'Front image of license is required');
+  if (!req.files?.front?.[0]) {
+    throw new ApiError(422, 'Front image of license is required');
+  }
 
   const existing = await LicenseVerification.findOne({ user: req.user._id });
   if (existing && existing.status === 'pending') {
@@ -50,9 +52,9 @@ export const getMyLicense = asyncHandler(async (req, res) => {
   res.json(new ApiResponse(200, { license: doc }));
 });
 
-export const listPendingLicenses = asyncHandler(async (req, res) => {
+export const listPendingLicenses = asyncHandler(async (_req, res) => {
   const docs = await LicenseVerification.find({ status: 'pending' })
-    .populate('user', 'name email phone')
+    .populate('user', 'name email phone licenseStatus')
     .sort({ createdAt: 1 });
   res.json(new ApiResponse(200, { items: docs }));
 });
@@ -60,14 +62,21 @@ export const listPendingLicenses = asyncHandler(async (req, res) => {
 export const approveLicense = asyncHandler(async (req, res) => {
   const doc = await LicenseVerification.findById(req.params.id);
   if (!doc) throw new ApiError(404, 'License not found');
-  if (doc.status !== 'pending') throw new ApiError(409, 'Not pending');
+  if (doc.status !== 'pending') {
+    throw new ApiError(409, `Cannot approve a license in status '${doc.status}'`);
+  }
+  if (doc.expiryDate && new Date(doc.expiryDate) < new Date()) {
+    throw new ApiError(422, 'License is already expired');
+  }
 
   doc.status = 'approved';
   doc.reviewedBy = req.user._id;
   doc.reviewedAt = new Date();
+  doc.rejectionReason = undefined;
   await doc.save();
 
   await User.updateOne({ _id: doc.user }, { licenseStatus: 'approved' });
+
   await createNotification({
     user: doc.user,
     type: 'license_approved',
@@ -81,15 +90,18 @@ export const approveLicense = asyncHandler(async (req, res) => {
 export const rejectLicense = asyncHandler(async (req, res) => {
   const doc = await LicenseVerification.findById(req.params.id);
   if (!doc) throw new ApiError(404, 'License not found');
-  if (doc.status !== 'pending') throw new ApiError(409, 'Not pending');
+  if (doc.status !== 'pending') {
+    throw new ApiError(409, `Cannot reject a license in status '${doc.status}'`);
+  }
 
   doc.status = 'rejected';
   doc.reviewedBy = req.user._id;
   doc.reviewedAt = new Date();
-  doc.rejectionReason = req.body.reason || 'Document not clear or invalid';
+  doc.rejectionReason = req.body.reason || 'Document unclear or invalid';
   await doc.save();
 
   await User.updateOne({ _id: doc.user }, { licenseStatus: 'rejected' });
+
   await createNotification({
     user: doc.user,
     type: 'license_rejected',
@@ -99,5 +111,3 @@ export const rejectLicense = asyncHandler(async (req, res) => {
 
   res.json(new ApiResponse(200, { license: doc }, 'License rejected'));
 });
-
-export const ownerReviewLicense = approveLicense; 

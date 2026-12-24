@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const vehicleSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    shop: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', index: true },
 
     title: { type: String, required: true, trim: true },
     brand: { type: String, required: true, trim: true },
@@ -35,15 +36,16 @@ const vehicleSchema = new mongoose.Schema(
     images: [{ url: String, publicId: String }],
     videos: [{ url: String, publicId: String }],
 
-    pickupLocation: {
-      name: { type: String, required: true },
-      district: { type: String, required: true },
-      province: { type: String, required: true },
-      municipality: String,
-      address: String,
-      lat: { type: Number, required: true },
-      lng: { type: Number, required: true },
-    },
+pickupLocation: {
+  name: { type: String, required: true },
+  district: { type: String, required: true },
+  province: { type: String, required: true },
+  municipality: String,
+  address: String,
+  mapsLink: { type: String, trim: true },
+  lat: { type: Number },
+  lng: { type: Number },
+},
 
     unavailableRanges: [
       {

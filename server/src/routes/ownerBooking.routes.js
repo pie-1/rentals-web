@@ -13,12 +13,13 @@ import {
   rejectBooking,
   startBooking,
   completeBooking,
+  ownerStats,
 } from '../controllers/ownerBooking.controller.js';
 
 const router = Router();
-
 router.use(requireAuth, requireOwner);
 
+router.get('/stats', ownerStats);
 router.get('/', listBookingsValidator, validate, listOwnerBookings);
 router.patch('/:id/confirm', bookingIdParam, validate, confirmBooking);
 router.patch('/:id/reject', rejectBookingValidator, validate, rejectBooking);

@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+
 
 @theme {
   --color-brand-50:  #eef6ff;
@@ -35,24 +36,6 @@
 
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: '"Plus Jakarta Sans"', 'Inter', sans-serif;
-
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
-
-  --shadow-card:  0 4px 24px -8px rgba(23, 26, 34, 0.12);
-  --shadow-hover: 0 12px 40px -12px rgba(23, 26, 34, 0.22);
-
-  --animate-shimmer: shimmer 1.6s infinite;
-  --animate-float: float 4s ease-in-out infinite;
-
-  @keyframes shimmer {
-    100% { transform: translateX(100%); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
-  }
 }
 
 @layer base {
@@ -63,15 +46,13 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
 
 @layer components {
   .container-x {
     margin-inline: auto;
+    width: 100%;
     max-width: 80rem;
     padding-inline: 1rem;
   }
@@ -83,68 +64,72 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: var(--radius-xl);
-    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    transition: all 200ms ease;
+    line-height: 1.25rem;
+    transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    cursor: pointer;
   }
   .btn:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brand-500);
   }
-  .btn:disabled { opacity: 0.5; pointer-events: none; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 
-  .btn-primary { background: var(--color-brand-600); color: white; box-shadow: var(--shadow-card); }
-  .btn-primary:hover { background: var(--color-brand-700); box-shadow: var(--shadow-hover); }
+  .btn-primary { background: var(--color-brand-600); color: white; box-shadow: 0 4px 14px -4px rgba(30,91,228,.35); }
+  .btn-primary:hover { background: var(--color-brand-700); }
 
-  .btn-accent { background: var(--color-accent-500); color: var(--color-ink-950); box-shadow: var(--shadow-card); }
+  .btn-accent { background: var(--color-accent-500); color: var(--color-ink-950); }
   .btn-accent:hover { background: var(--color-accent-400); }
 
   .btn-ghost { background: transparent; color: var(--color-ink-700); }
   .btn-ghost:hover { background: var(--color-ink-100); }
 
-  .btn-outline {
-    border: 1px solid var(--color-ink-200);
-    background: white;
-    color: var(--color-ink-800);
-  }
+  .btn-outline { border: 1px solid var(--color-ink-200); background: white; color: var(--color-ink-800); }
   .btn-outline:hover { border-color: var(--color-ink-300); background: var(--color-ink-50); }
 
+  .btn-danger { background: var(--color-danger); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+
   .card {
-    border-radius: var(--radius-2xl);
+    border-radius: 1rem;
     background: white;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 4px 24px -8px rgba(23, 26, 34, 0.10);
+    border: 1px solid rgba(23, 26, 34, 0.04);
   }
 
   .input {
     width: 100%;
-    border-radius: var(--radius-xl);
+    border-radius: 0.75rem;
     border: 1px solid var(--color-ink-200);
     background: white;
-    padding: 0.625rem 0.875rem;
+    padding: 0.65rem 0.875rem;
     font-size: 0.875rem;
+    line-height: 1.25rem;
     color: var(--color-ink-900);
+    transition: border-color 150ms, box-shadow 150ms;
   }
   .input::placeholder { color: var(--color-ink-400); }
   .input:focus {
     outline: none;
     border-color: var(--color-brand-500);
-    box-shadow: 0 0 0 3px rgba(51, 120, 246, 0.2);
+    box-shadow: 0 0 0 3px rgba(51, 120, 246, 0.18);
   }
 
   .label {
     display: block;
     margin-bottom: 0.375rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--color-ink-700);
   }
 
   .skeleton {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-xl);
+    border-radius: 0.75rem;
     background: var(--color-ink-100);
   }
   .skeleton::after {
@@ -152,7 +137,8 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    animation: var(--animate-shimmer);
+    animation: shimmer 1.5s infinite;
     background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
   }
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
 }
