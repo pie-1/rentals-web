@@ -39,10 +39,16 @@ A MERN stack marketplace for renting motorcycles, scooters, and bicycles across 
 ### Installation
 
     git clone <repo-url>
-    cd hamroRentals
+    cd rentals-web
 
-    cd server && npm install
-    cd ../client && npm install
+    cd server 
+    npm install
+    npm run dev
+    
+    cd client 
+    npm install
+    npm run dev
+    
 
 ### Environment Variables
 
